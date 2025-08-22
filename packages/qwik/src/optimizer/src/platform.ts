@@ -80,7 +80,7 @@ export const getPlatformInputFiles = async (sys: OptimizerSystem) => {
     return sys.getInputFiles;
   }
 
-  if (sys.env === 'node') {
+  if (sys.env === 'node' || sys.env === 'deno') {
     const fs: typeof import('fs') = await sys.dynamicImport('node:fs');
 
     return async (rootDir: string) => {

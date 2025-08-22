@@ -23,6 +23,7 @@ import { createLinter, type QwikLinter } from './eslint-plugin';
 import { isWin, parseId } from './vite-utils';
 import type { BundleGraphAdder } from '..';
 import { convertManifestToBundleGraph } from './bundle-graph';
+declare const Deno: any;
 
 const REG_CTX_NAME = ['server'];
 
@@ -359,7 +360,7 @@ export function createQwikPlugin(optimizerOptions: OptimizerOptions = {}) {
       hasValidatedSource = true;
 
       const sys = getSys();
-      if (sys.env === 'node') {
+      if (sys.env === 'node' || sys.env === 'deno') {
         const fs: typeof import('fs') = await sys.dynamicImport('node:fs');
         if (!fs.existsSync(opts.rootDir)) {
           throw new Error(`Qwik rootDir "${opts.rootDir}" not found.`);
@@ -970,6 +971,8 @@ export const manifest = ${JSON.stringify(serverManifest)};\n`;
     };
     if (optimizer.sys.env === 'node') {
       manifest.platform!.node = process.versions.node;
+    } else if (optimizer.sys.env === 'deno') {
+      manifest.platform.deno = Deno.version.deno;
     }
 
     const bundleGraph = convertManifestToBundleGraph(manifest, bundleGraphAdders);

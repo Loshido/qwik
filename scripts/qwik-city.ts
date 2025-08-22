@@ -638,16 +638,47 @@ async function buildStatic(config: BuildConfig) {
 }
 
 async function buildStaticDeno(config: BuildConfig) {
-  const entryPoints = [join(config.srcQwikCityDir, 'static', 'deno', 'index.ts')];
-
-  await build({
-    entryPoints,
-    outfile: join(config.distQwikCityPkgDir, 'static', 'deno.mjs'),
-    bundle: true,
-    platform: 'neutral',
-    format: 'esm',
-    plugins: [resolveRequestHandler('../middleware/request-handler/index.mjs')],
-  });
+  const entries = [
+    {
+      input: [join(config.srcQwikCityDir, 'static', 'deno', 'index.ts')],
+      output: join(config.distQwikCityPkgDir, 'static', 'deno.mjs'),
+    },
+    {
+      input: [join(config.srcQwikCityDir, 'static', 'deno', 'deno-worker.ts')],
+      output: join(config.distQwikCityPkgDir, 'static', 'deno-worker.mjs'),
+    },
+  ];
+  entries.forEach(
+    async (entry) =>
+      await build({
+        entryPoints: entry.input,
+        outfile: entry.output,
+        bundle: true,
+        platform: 'neutral',
+        format: 'esm',
+        external: [
+          '@builder.io/qwik',
+          '@builder.io/qwik/optimizer',
+          '@builder.io/qwik-city',
+          'fs',
+          'node:fs',
+          'http',
+          'https',
+          'node-fetch',
+          'undici',
+          'node:os',
+          'node:process',
+          'path',
+          'node:path',
+          'node:stream/web',
+          'node:url',
+          'node:worker_threads',
+          'vite',
+          'crypto',
+        ],
+        plugins: [resolveRequestHandler('../middleware/request-handler/index.mjs')],
+      })
+  );
 }
 
 async function buildStaticNode(config: BuildConfig) {

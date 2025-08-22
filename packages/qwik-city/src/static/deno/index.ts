@@ -1,8 +1,9 @@
 import type { StaticGenerateOptions } from '../types';
+import { createSystem } from './deno-system';
+import { mainThread } from '../main-thread';
 
-export async function generate(_opts: StaticGenerateOptions) {
-  console.error(`Deno not implemented`);
-  Deno.exit(1);
+export async function generate(opts: StaticGenerateOptions) {
+  const sys = await createSystem(opts);
+  const result = await mainThread(sys);
+  return result;
 }
-
-declare const Deno: any;
