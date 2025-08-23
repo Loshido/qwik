@@ -69,7 +69,7 @@ export async function getSystem() {
   } else if (sysEnv === 'deno') {
     sys.path = await sys.dynamicImport('node:path');
     sys.cwd = (): string => Deno.cwd();
-    sys.os = Deno.platform();
+    sys.os = process.platform;
   }
 
   return sys;

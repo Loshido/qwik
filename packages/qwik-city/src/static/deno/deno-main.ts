@@ -4,7 +4,6 @@ import type {
   StaticRoute,
   StaticWorkerRenderResult,
   WorkerOutputMessage,
-  WorkerInputMessage,
   System,
 } from '../types';
 import fs from 'fs';
@@ -75,7 +74,6 @@ export async function createDenoMainProcess(sys: System, opts: StaticGenerateOpt
       return ssgSameThreadWorker;
     }
 
-    let terminateResolve: (() => void) | null = null;
     const mainTasks = new Map<string, WorkerMainTask>();
 
     const workerUrl = new URL('./deno-worker.mjs', import.meta.url);
@@ -122,11 +120,6 @@ export async function createDenoMainProcess(sys: System, opts: StaticGenerateOpt
 
       terminate: async () => {
         mainTasks.clear();
-        const msg: WorkerInputMessage = { type: 'close' };
-        await new Promise<void>((resolve) => {
-          terminateResolve = resolve;
-          denoWorker.postMessage(msg);
-        });
         denoWorker.terminate();
       },
     };
@@ -140,13 +133,6 @@ export async function createDenoMainProcess(sys: System, opts: StaticGenerateOpt
             mainTasks.delete(msg.pathname);
             ssgWorker.activeTasks--;
             mainTask(msg);
-          }
-          break;
-        }
-        case 'close': {
-          if (terminateResolve) {
-            terminateResolve();
-            terminateResolve = null;
           }
           break;
         }
